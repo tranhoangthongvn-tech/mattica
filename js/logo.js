@@ -39,7 +39,7 @@ export function raiDiem(geo, soLuong, hat, loc) {
 }
 
 export function vatLieuChu(U) {
-  const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .6, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1 });
+  const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .6, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.15, iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessRange: [180, 420] });
   m.customProgramCacheKey = () => 'mattica-chu';
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
@@ -49,18 +49,18 @@ export function vatLieuChu(U) {
 varying vec3 vO;varying vec3 vNO;varying float vChu;
 uniform float uCo,uKinh,uSon,uTuong,uDen,uT;uniform vec3 uMau[11];
 ${GLSL_NHIEU}
-vec3 kNhua,kSang;float kMo,kBong;
+vec3 kNhua,kSang;float kMo,kBong,kNgoc;
 vec3 mauSon(float k){k=mod(k,11.);int a=int(floor(k)),b=int(mod(floor(k)+1.,11.));vec3 x=uMau[0],y=uMau[0];for(int i=0;i<11;i++){if(i==a)x=uMau[i];if(i==b)y=uMau[i];}return mix(x,y,smoothstep(.42,.58,fract(k)));}
 float hop(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 { vec3 o=vO;vec3 an=abs(vNO);vec2 mp=an.z>.6?o.xy:(an.x>an.y?o.zy:o.xz);
   float ch=floor(vChu+.5);float g1=fbm(mp*2.6+ch*7.),g2=nh(mp*17.),vet=smoothstep(.5,.62,fbm(vec2(mp.x*.7,mp.y*4.2)+ch*3.));
   /* đá ngọc: xanh bạc hà, vân sữa */
-  vec3 da=mix(vec3(.05,.46,.38),vec3(.22,.70,.58),g1);da=mix(da,vec3(.86,.97,.90),vet*.55);da=mix(da,vec3(.02,.30,.26),smoothstep(.62,.75,fbm(mp*1.3+ch*5.+9.))*.5);
+  vec3 da=mix(vec3(.0,.44,.36),vec3(.10,.78,.60),g1);da=mix(da,vec3(.70,.98,.86),vet*.22);da=mix(da,vec3(.0,.24,.28),smoothstep(.62,.75,fbm(mp*1.3+ch*5.+9.))*.3);
   kMo=.30+.12*g2;kBong=.7;kSang=vec3(0.);vec3 c=da;
   /* cỏ */
   float lan=smoothstep(0.,.16,uCo*1.25-.1-fbm(o.xy*.55+3.)*.75-(.5-o.x/26.)*.32);
-  vec3 co=mix(vec3(.10,.27,.10),vec3(.27,.46,.13),g1*g2*1.8);c=mix(c,co,lan);kMo=mix(kMo,.95,lan);kBong*=1.-lan;
+  vec3 co=mix(vec3(.10,.27,.10),vec3(.27,.46,.13),g1*g2*1.8);c=mix(c,co,lan);kMo=mix(kMo,.95,lan);kBong*=1.-lan;kNgoc=1.-lan;
   /* nhựa acetate trong, màu chuyển ngang như ánh nắng qua tròng */
   float k=smoothstep(0.,.14,uKinh*1.25-.08-(o.y/2.7)*.55-fbm(o.xy*.9)*.42);
   float tx=o.x/12.4+.5+(.10*sin(o.y*1.7+uT*.25)+.07*(fbm(o.xy*1.1+uT*.03)-.5));
@@ -83,7 +83,7 @@ float hop(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.
   diffuseColor.rgb=c*mix(1.,.55,k); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=kMo;')
       .replace('#include <clearcoat_normal_fragment_begin>', '#include <clearcoat_normal_fragment_begin>')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat*=kBong;')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat*=kBong;\n#ifdef USE_IRIDESCENCE\nmaterial.iridescence*=kNgoc*.55;\n#endif')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 { float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));totalEmissiveRadiance+=kSang+kNhua*(.34+.75*pow(fr,1.6)); }`);
   };

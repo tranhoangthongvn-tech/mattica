@@ -5,9 +5,9 @@ import { GLSL_NHIEU, gieo, nhieu, kep, tron, muot } from './nen.js';
 /* ---------- MÀU THEO GIỜ ---------- */
 const GIO = [0, .13, .25, .5, .64, .765, .88, 1];
 const BANG = {
-  dinh: ['#3f9bd6', '#46a8dc', '#2f93da', '#1679cf', '#2f86d2', '#4b4aa6', '#0b1c50', '#0b1c50'],
-  giua: ['#ffd0c4', '#c6e8ea', '#93d3ef', '#62bdee', '#b9dbe4', '#f58c86', '#27459a', '#27459a'],
-  chan: ['#ffe7b8', '#fff2d6', '#f4fbef', '#e2f7f6', '#ffe6ad', '#ffc88a', '#b9669c', '#b9669c'],
+  dinh: ['#2f86ea', '#2a93ea', '#1583e6', '#0868dc', '#1f78dc', '#5a3cc0', '#0b1a5e', '#0b1a5e'],
+  giua: ['#ffafc0', '#a6e4f2', '#6fcbf6', '#3fb0f8', '#a4dcee', '#ff6f86', '#2b41b4', '#2b41b4'],
+  chan: ['#ffdfae', '#ffeec8', '#eafaf0', '#cdf4f6', '#ffdc8a', '#ffb45e', '#d2589c', '#d2589c'],
   nang: ['#ffcf9f', '#ffdcb4', '#ffe8c8', '#fff4e2', '#ffd29a', '#ffa274', '#a9bdf6', '#a9bdf6'],
 };
 const SO = {
@@ -55,7 +55,7 @@ export function cao(x, z) {
 export function cat(U, nhe) {
   const n = nhe ? 130 : 210, g = new THREE.PlaneGeometry(230, 190, n, n); g.rotateX(-Math.PI / 2); g.translate(0, 0, -18);
   const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, cao(p.getX(i), p.getZ(i))); g.computeVertexNormals();
-  const m = new THREE.MeshStandardMaterial({ color: '#f7cba6', roughness: .95 }); m.customProgramCacheKey = () => 'mattica-cat';
+  const m = new THREE.MeshStandardMaterial({ color: '#ffd0a4', roughness: .95 }); m.customProgramCacheKey = () => 'mattica-cat';
   m.onBeforeCompile = s => {
     s.uniforms.uT = U.uT;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;');
@@ -98,7 +98,7 @@ export function pho(U, nhe) {
 pSang=vec3(0.);{vec2 q=(abs(vNo.z)>.5?vK.xy:vK.zy)*vec2(1.12,.92)+vec2(.5,.05),id=floor(q),f=fract(q)-.5;if(abs(vNo.y)<.3){float v=smoothstep(.17,.15,abs(f.x))*smoothstep(.27,.25,abs(f.y)),kh=smoothstep(.225,.205,abs(f.x))*smoothstep(.325,.305,abs(f.y));float h=bam(id+vI*1.7);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.95,.86),kh*.8);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.34,.36),v);pSang=mix(vec3(1.,.66,.28),vec3(1.,.45,.38),step(.75,h))*v*step(.36,h)*uPho*2.4;}else diffuseColor.rgb=vec3(.72,.25,.15)*(.85+.3*bam(vec2(vI,3.)));}`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=pSang;');
   };
-  const x = new THREE.InstancedMesh(g, m, n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), mau = ['#ffab7d', '#ffd2a1', '#ff9d92', '#ffe6c4', '#a6dccb', '#f9b8c0', '#fff1da', '#ffc07f'], c = new THREE.Color();
+  const x = new THREE.InstancedMesh(g, m, n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), mau = ['#ff9d5c', '#ffcf7a', '#ff8580', '#ffe8bd', '#5fd6bd', '#ff8fae', '#fff0cf', '#ffa53d'], c = new THREE.Color();
   for (let i = 0; i < n; i++) {
     const ben = i % 2 ? 1 : -1, u = Math.pow(r(), .8), a = ben * (13 + u * 34), z = -24 - r() * 9 - u * 2, w = 1.7 + r() * 1.6, h = (2.2 + r() * 3.6) * (1.15 - u * .35), y = cao(a, z);
     Q.setFromEuler(E.set(0, -ben * .22 + (r() - .5) * .14, 0)); x.setMatrixAt(i, M.compose(new THREE.Vector3(a, Math.max(y, .1) - .3, z), Q, new THREE.Vector3(w, h + .3, w * (.8 + r() * .5)))); x.setColorAt(i, c.set(mau[r() * mau.length | 0]));
@@ -143,7 +143,7 @@ void main(){if(vS<-.03)discard;vec2 p=vW.xz;float kc=length(cameraPosition-vW),x
  vec2 bd=abs(p)-vec2(7.8,2.7);float bl=length(max(bd,0.));d+=normalize(p+1e-4)*sin(bl*7.-uT*2.2)*exp(-bl*1.5)*.05;
  vec3 N=normalize(vec3(d.x,1.,d.y)),V=normalize(cameraPosition-vW);float fr=.04+.96*pow(1.-max(dot(N,V),0.),4.2);
  vec2 uv=vR.xy/vR.w;uv+=d*vec2(.42,.95);vec3 pc=texture2D(uPC,clamp(uv,.002,.998)).rgb;
- float nong=1.-smoothstep(0.,1.25,vS);vec3 xanh=mix(vec3(.015,.42,.46),vec3(.24,.80,.70),nong);
+ float nong=1.-smoothstep(0.,1.25,vS);vec3 xanh=mix(vec3(.0,.44,.56),vec3(.10,.90,.78),nong);
  float tia=pow(1.-abs(nh(p*1.7+uT*.25)-nh(p*1.9-uT*.22+5.))*1.9,6.);xanh+=vec3(.7,.9,.7)*max(tia,0.)*.20*(.35+nong)*uSang;
  vec3 day=xanh*uSang*(.42*uNang+.58*mix(vec3(1.),uGiua,.5));
  vec3 o=mix(day,pc,clamp(fr*1.12+.07,0.,1.));

@@ -16,6 +16,13 @@ export function theoMoc(bang, p) {
   return a.slice(1).map((v, j) => tron(v, b[j + 1], k));
 }
 
+/* nội suy trơn, không vượt mốc và không khựng ở từng mốc (cho máy quay khi cuộn) */
+export function theoCong(bang, p) {
+  const n = bang.length; p = kep(p, bang[0][0], bang[n - 1][0]); let i = 0; while (i < n - 2 && p > bang[i + 1][0]) i++;
+  const h = bang[i + 1][0] - bang[i][0], t = (p - bang[i][0]) / h, doc = (k, j) => { if (k <= 0 || k >= n - 1) return 0; const h0 = bang[k][0] - bang[k - 1][0], h1 = bang[k + 1][0] - bang[k][0], a = (bang[k][j] - bang[k - 1][j]) / h0, b = (bang[k + 1][j] - bang[k][j]) / h1; return a * b <= 0 ? 0 : 3 * (h0 + h1) / ((2 * h1 + h0) / a + (h1 + 2 * h0) / b); };
+  const t2 = t * t, t3 = t2 * t, out = []; for (let j = 1; j < bang[0].length; j++) out.push((2 * t3 - 3 * t2 + 1) * bang[i][j] + (t3 - 2 * t2 + t) * h * doc(i, j) + (3 * t2 - 2 * t3) * bang[i + 1][j] + (t3 - t2) * h * doc(i + 1, j)); return out;
+}
+
 /* nhiễu dùng chung trong shader */
 export const GLSL_NHIEU = `
 float bam(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
