@@ -16,9 +16,19 @@ function oVuong(phu, ms) { const c = $('oVuong'); if (api.it) return Promise.res
 
 /* ---------- vào, ra ---------- */
 const vitri = t => t === 'tat-ca' ? $('c-tat-ca').offsetTop : $('c-' + t).offsetTop;
+/* chữ và ảnh nạp xong làm trang dài ra: giữ đúng cửa vừa mở cho tới khi khách tự cuộn */
+let ghim = '', coRO = false;
+function nhinCo() {
+  if (coRO) return; coRO = true;
+  const ro = new ResizeObserver(() => { if (ghim && TRONG.mo && Math.abs(hop.scrollTop - vitri(ghim)) > 2) { hop.scrollTo({ top: vitri(ghim), behavior: 'instant' }); theoCuon(); } });
+  A('.cua').forEach(c => ro.observe(c)); ro.observe(hop);
+  for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) hop.addEventListener(k, () => ghim = '', { passive: true });
+}
 function datTen(t) { TRONG.ten = t; A('.vien [data-th]').forEach(a => { const on = TRONG.mo && a.dataset.th === t; a.setAttribute('aria-current', on); if (on && innerWidth < 861) a.scrollIntoView({ block: 'nearest', inline: 'center' }); }); }
 export function vao(t, nhanh) {
+  ghim = t;
   if (TRONG.mo) { if (t === TRONG.ten && Math.abs(hop.scrollTop - vitri(t)) < 60) return; const nhay = () => { hop.scrollTo({ top: vitri(t), behavior: 'instant' }); TRONG.nhay = true; theoCuon(); }; if (nhanh || api.it) return nhay(); return void oVuong(true, 640).then(() => { nhay(); setTimeout(() => oVuong(false, 760), 60); }); }
+  ghim = t; nhinCo();
   TRONG.mo = true; const c = t === 'tat-ca' ? 'chon' : t; TRONG.canh = c; hop.inert = false; $('ngoai').inert = true; HTML.classList.add('trong-mo'); hop.scrollTo({ top: vitri(t), behavior: 'instant' });
   if (t === 'tat-ca' && !nhanh && !api.it) { oVuong(true, 520).then(() => { api.vaoTrong(true, true); hop.classList.add('hien'); theoCuon(); setTimeout(() => oVuong(false, 700), 80); }); } else { api.vaoTrong(true, nhanh || t === 'tat-ca'); clearTimeout(cuon); cuon = setTimeout(() => { hop.classList.add('hien'); theoCuon(); }, nhanh || api.it || !api.coCanh() ? 0 : 820); } datTen(t);
 }
