@@ -6,6 +6,7 @@ import { theoGio, troi, cat, be, pho, coDua, Ho } from './canh.js';
 import { vuon, buiNang } from './hoa.js';
 import { dungBuom } from './buom.js';
 import { dungQuay, buomChinh, DAI, DAU as TAM } from './quay.js';
+import { saigon, troiThuyen } from './saigon.js';
 import { dungKinh } from './kinh.js';
 import { COLORS, P, own } from './dulieu.js';
 import { HauKy } from './hauky.js';
@@ -69,13 +70,13 @@ try { R = new THREE.WebGLRenderer({ canvas: san, antialias: false, powerPreferen
 const U = { uT: { value: 0 }, uDinh: { value: new THREE.Color() }, uGiua: { value: new THREE.Color() }, uChan: { value: new THREE.Color() }, uNang: { value: new THREE.Color() }, uDir: { value: new THREE.Vector3() }, uManh: { value: 3 }, uSang: { value: 1 }, uSao: { value: 0 }, uDem: { value: 0 }, uPho: { value: 0 }, uPx: { value: 900 },
   uCo: { value: 0 }, uKinh: { value: 0 }, uSon: { value: 0 }, uTuong: { value: 0 }, uDen: { value: 0 }, uMau: { value: ['do', 'mat', 'vang', 'sua', 'dao', 'hong', 'tim', 'lam', 'xanh', 'bac', 'den'].map(k => new THREE.Color(COLORS[k][1])) }, uMoc: { value: 0 }, uRut: { value: 0 }, uBay: { value: 0 }, uDi: { value: 0 }, uBung: { value: 1 }, uTan1: { value: 1 }, uChuot: { value: new THREE.Vector3(0, -50, 0) } };
 
-let canh, cam, ho, hk, nang, nen, chu, vatChu, hoa, bay, buom, bui, tamAnh = {}, KINH = [], pm, moiTruong, envP = -9, envCanh;
+let tp, canh, cam, ho, hk, nang, nen, chu, vatChu, hoa, bay, buom, bui, tamAnh = {}, KINH = [], pm, moiTruong, envP = -9, envCanh;
 const DO = [['man', -1, .165], ['ong', .165, .40], ['cam', .40, .60], ['keo', .60, .765], ['pho', .765, 2]];
 
 function dung() {
   R.setClearColor('#bfe3d3'); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.autoClear = false;
   canh = new THREE.Scene(); canh.fog = new THREE.FogExp2('#ffffff', .0072); cam = new THREE.PerspectiveCamera(35, 1, .2, 700);
-  const bd = be(); if (Q.has('khong')) bd.dia(); canh.add(troi(U), cat(U, nhe), bd, pho(U, nhe), coDua(U, nhe));
+  const bd = be(); if (Q.has('khong')) bd.dia(); canh.add(troi(U), cat(U, nhe), bd, pho(U, nhe), coDua(U, nhe)); tp = saigon(U, nhe, innerWidth / innerHeight < .8); canh.add(tp);
   vatChu = vatLieuChu(U); chu = new THREE.Mesh(khoiChu(true), vatChu); chu.position.y = CHAN; chu.castShadow = chu.receiveShadow = true; canh.add(chu);
   hoa = vuon(khoiChu(false), U, nhe); canh.add(hoa.G); buom = dungBuom(hoa.diem, U, nhe); canh.add(buom.G); bay = buom.bay; bui = buiNang(U, nhe); bui.layers.set(1); canh.add(bui);
   nang = new THREE.DirectionalLight('#fff', 3); nang.castShadow = true; nang.shadow.mapSize.set(nhe ? 1024 : 2048, nhe ? 1024 : 2048); Object.assign(nang.shadow.camera, { left: -13, right: 13, top: 11, bottom: -9, near: 1, far: 70 }); nang.shadow.bias = -.0004; nang.shadow.normalBias = .03; nang.shadow.radius = 5; canh.add(nang, nang.target);
@@ -153,6 +154,7 @@ function capNhat(t, dt) {
     ngh = q[7] * w; nhoe = q[10] * w; const m = w * (1 - muot(DAI - 2.5, DAI, QM.t)); c[0] += ex * .9 * (1 - m); c[1] -= ey * .35 * (1 - m); } else { c[0] += ex * .9; c[1] -= ey * .35; }
   cam.position.set(c[0], Math.max(.7, c[1]), c[2]); cam.fov = c[6]; cam.lookAt(c[3], c[4], c[5]); cam.rotateZ(ngh); cam.updateProjectionMatrix(); U.uMat.value.copy(cam.position); hk.nhoe1 = nhoe; hk.net = cam.position.distanceTo(vt.set(c[3], c[4], c[5])); if (QM.on) hk.net = tron(cam.position.distanceTo(buom.V.uViTri.value), hk.net, muot(2.1, 2.8, QM.t)); /* kéo nét từ con bướm sang chữ */ cam.projectionMatrix.elements[8] = c[7]; cam.projectionMatrix.elements[9] = c[8]; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld();
   if (Q.has('khong')) { const M = { xa: 38, goc: .125, cao: 2.3, ti: .405 }, az = +Q.get('khong'); cam.fov = 2 * Math.atan(Math.tan(12 * Math.PI / 180) * 1.9) * 180 / Math.PI; cam.position.set(M.xa * Math.cos(M.goc) * M.ti * Math.sin(az), (M.xa * Math.sin(M.goc) + M.cao) * M.ti + CHAN, M.xa * Math.cos(M.goc) * M.ti * Math.cos(az)); cam.lookAt(0, M.cao * M.ti + CHAN, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+  troiThuyen(tp.thuyen, U.uT.value);
   /* chuột chạm hoa và nước */
   if (pv > 0 && !DUNG) { pv -= dt; tia.setFromCamera(vt.set(mx * 2, -my * 2, 0), cam); if (tia.ray.intersectPlane(mz, vt) && vt.y > 0 && Math.abs(vt.x) < 7.5) U.uChuot.value.lerp(vt, .3); else U.uChuot.value.y -= .5; if (tia.ray.intersectPlane(mp, vt) && vt.distanceTo(cam.position) < 40 && U.uT.value - (capNhat.g || 0) > .45) { capNhat.g = U.uT.value; ho.cham(vt.x, vt.z, U.uT.value, .55); } }
   vt.copy(g.dir).multiplyScalar(300).add(cam.position).project(cam); nangMH.set(vt.x * .5 + .5, vt.y * .5 + .5); const truoc = vt.z < 1 && Math.abs(vt.x) < 1.6 && Math.abs(vt.y) < 1.6;

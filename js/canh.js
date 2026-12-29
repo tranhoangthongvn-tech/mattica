@@ -49,8 +49,7 @@ export function cao(x, z) {
   const u = (x - HO.x) / HO.rx, v = (z - HO.z) / HO.rz, r = Math.hypot(u, v), g = Math.atan2(v, u);
   const bo = 1 + .07 * Math.sin(g * 3 + 1) + .05 * Math.sin(g * 5 + 2.2) + .03 * Math.sin(g * 9), t = (r - bo) * 21;
   if (t < 0) return -1.5 * (1 - Math.exp(t * .22));
-  const xa = muot(5, 60, t), a = nhieu(x * .045 + 9, z * .06 + 4), b = nhieu(x * .11 + 3, z * .13), song = Math.pow(1 - Math.abs(a * 2 - 1), 1.6);
-  return .5 * (1 - Math.exp(-t * .28)) + xa * (song * 6.2 + b * 1.4) * (z > 14 ? .25 : 1);
+  return .42 * (1 - Math.exp(-t * 1.6)) + .10 * nhieu(x * .2 + 9, z * .2) * muot(2, 6, t); /* bờ kè rồi công viên bằng phẳng */
 }
 export function cat(U, nhe) {
   const n = nhe ? 130 : 210, g = new THREE.PlaneGeometry(230, 190, n, n); g.rotateX(-Math.PI / 2); g.translate(0, 0, -18);
@@ -62,9 +61,11 @@ export function cat(U, nhe) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;${GLSL_NHIEU}
 float gon(vec2 p){float w=nh(p*.35)*5.+nh(p*.9)*1.4;return sin((p.x*.55+p.y*1.6)*2.6+w*2.2);}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-{float g=gon(vW.xz),n=fbm(vW.xz*.5);diffuseColor.rgb*=.93+.05*g+.12*(n-.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.80,.66),smoothstep(1.,6.,vW.y)*.3);float uot=1.-smoothstep(.03,.30,vW.y);diffuseColor.rgb*=1.-.34*uot;}`)
+{float n=fbm(vW.xz*.5),t=(length(vec2(vW.x/25.,(vW.z-5.)/21.))-1.)*21.;vec2 o=abs(fract(vW.xz*vec2(.7,.7))-.5);float ke=smoothstep(.46,.5,max(o.x,o.y))*exp(-length(cameraPosition-vW)*.03);
+vec3 da=vec3(1.,.80,.68)*(.92+.14*n)*(1.-.18*ke),co=mix(vec3(.13,.50,.20),vec3(.34,.70,.22),n),duong=vec3(.80,.72,.72)*(.92+.12*n);
+vec3 c=mix(da,co,smoothstep(3.2,3.6,t+n*.5));c=mix(c,duong,smoothstep(9.5,10.2,t));diffuseColor.rgb=c;float uot=1.-smoothstep(.03,.30,vW.y);diffuseColor.rgb*=1.-.34*uot;}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{float e=.06,xa=exp(-length(vViewPosition)*.018);float a=gon(vW.xz),b=gon(vW.xz+vec2(e,0.)),c=gon(vW.xz+vec2(0.,e));vec3 q=normalize(vec3((a-b),e*9.,(a-c)));normal=normalize(normal+(viewMatrix*vec4(q-vec3(0.,1.,0.),0.)).xyz*.55*xa);}`);
+{float e=.06,xa=exp(-length(vViewPosition)*.018);float a=gon(vW.xz),b=gon(vW.xz+vec2(e,0.)),c=gon(vW.xz+vec2(0.,e));vec3 q=normalize(vec3((a-b),e*9.,(a-c)));normal=normalize(normal+(viewMatrix*vec4(q-vec3(0.,1.,0.),0.)).xyz*.10*xa);}`);
   };
   const x = new THREE.Mesh(g, m); x.receiveShadow = true; return x;
 }
@@ -83,12 +84,12 @@ export function be() {
 }
 
 /* ---------- DÃY PHỐ BÊN KIA HỒ ---------- */
-function nha() { const p = [], n = [], M = .15, t = (a, b, c, k) => { p.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) n.push(...k); }, v = (a, b, c, d, k) => { t(a, b, c, k); t(a, c, d, k); }, q = Math.hypot(.5, M), a = .5, m = 1 - M;
+function nha() { const p = [], n = [], M = .07, t = (a, b, c, k) => { p.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) n.push(...k); }, v = (a, b, c, d, k) => { t(a, b, c, k); t(a, c, d, k); }, q = Math.hypot(.5, M), a = .5, m = 1 - M;
   v([-a, 0, a], [a, 0, a], [a, m, a], [-a, m, a], [0, 0, 1]); v([a, 0, -a], [-a, 0, -a], [-a, m, -a], [a, m, -a], [0, 0, -1]); v([a, 0, a], [a, 0, -a], [a, m, -a], [a, m, a], [1, 0, 0]); v([-a, 0, -a], [-a, 0, a], [-a, m, a], [-a, m, -a], [-1, 0, 0]);
   t([-a, m, a], [a, m, a], [0, 1, a], [0, 0, 1]); t([a, m, -a], [-a, m, -a], [0, 1, -a], [0, 0, -1]); v([a, m, a], [a, m, -a], [0, 1, -a], [0, 1, a], [M / q, a / q, 0]); v([-a, m, -a], [-a, m, a], [0, 1, a], [0, 1, -a], [-M / q, a / q, 0]);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return g; }
 export function pho(U, nhe) {
-  const r = gieo(21), n = nhe ? 44 : 76, g = nha();
+  const r = gieo(21), n = nhe ? 70 : 140, g = nha();
   const m = new THREE.MeshStandardMaterial({ roughness: .85 }); m.customProgramCacheKey = () => 'mattica-pho';
   m.onBeforeCompile = s => {
     s.uniforms.uPho = U.uPho;
@@ -100,7 +101,7 @@ pSang=vec3(0.);{vec2 q=(abs(vNo.z)>.5?vK.xy:vK.zy)*vec2(1.12,.92)+vec2(.5,.05),i
   };
   const x = new THREE.InstancedMesh(g, m, n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), mau = ['#ff9d5c', '#ffcf7a', '#ff8580', '#ffe8bd', '#5fd6bd', '#ff8fae', '#fff0cf', '#ffa53d'], c = new THREE.Color();
   for (let i = 0; i < n; i++) {
-    const ben = i % 2 ? 1 : -1, u = Math.pow(r(), .8), a = ben * (13 + u * 34), z = -24 - r() * 9 - u * 2, w = 1.7 + r() * 1.6, h = (2.2 + r() * 3.6) * (1.15 - u * .35), y = cao(a, z);
+    const a = (r() - .5) * 100, ben = Math.sign(a), z = -26.5 - r() * 6, w = 1 + r() * .9, h = 1.2 + r() * r() * 3.2, y = cao(a, z);
     Q.setFromEuler(E.set(0, -ben * .22 + (r() - .5) * .14, 0)); x.setMatrixAt(i, M.compose(new THREE.Vector3(a, Math.max(y, .1) - .3, z), Q, new THREE.Vector3(w, h + .3, w * (.8 + r() * .5)))); x.setColorAt(i, c.set(mau[r() * mau.length | 0]));
   }
   return x;

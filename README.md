@@ -18,6 +18,7 @@ Mở `js/dulieu.js`:
 | `js/main.js` | mốc thời gian, camera (`NGANG`, `DOC`, `CUA`), cuộn, tự hạ tải |
 | `js/canh.js` | trời, cát, hồ, bệ đá, phố, cọ, màu theo giờ |
 | `js/logo.js` | chữ Mattica 3D: đá ngọc, hoa, nhựa trong, sơn, đèn |
+| `js/saigon.js` | trung tâm Sài Gòn nhìn từ Bến Nhà Rồng: từng toà trong `TOA`, vị trí ở `saigon()`, cây, thuyền |
 | `js/quay.js` | cú máy mở đầu: bảng mốc giây, vị trí máy, điểm nhìn, ống kính |
 | `js/buom.js` | bướm: đậu, vỗ cánh, bay; ảnh cánh ở `g4/buom*.webp` |
 | `js/hoa.js` | cỏ, hoa giấy, bụi nắng |
