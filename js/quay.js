@@ -36,7 +36,7 @@ export function dungQuay(cuoi, k, them) {
 
 /* đường bay của con bướm dẫn đường: luôn ở trước ống kính một quãng */
 const BUOM = duongCong([
-  [2.1, DAU.x, DAU.y, DAU.z + .02], [2.8, -4.7, 2.75, 1.9], [3.7, -2.6, 2.8, 4.4], [4.8, 2.6, 3.2, 6.6], [5.8, 7.6, 2.9, 3.2], [6.8, 6.6, 3.2, -4.4], [7.8, -.6, 3.7, -6.2], [8.8, -7.2, 3.3, -2.2], [9.8, -5.6, 3.6, 5.2], [10.8, 1.6, 4.1, 5.2], [DAI + .4, CUOI.x, CUOI.y + .03, CUOI.z]]);
+  [2.1, DAU.x, DAU.y, DAU.z + .02], [2.8, -5, 2.3, 1.7], [3.7, -2.6, 2.4, 4.2], [4.8, 2.6, 3.2, 6.6], [5.8, 7.6, 2.9, 3.2], [6.8, 6.6, 3.2, -4.4], [7.8, -.6, 3.7, -6.2], [8.8, -7.2, 3.3, -2.2], [9.8, -5.6, 3.6, 5.2], [10.8, 1.6, 4.1, 5.2], [DAI + .4, CUOI.x, CUOI.y + .03, CUOI.z]]);
 const a = new THREE.Vector3(), c = new THREE.Vector3(), LEN = new THREE.Vector3(0, 1, 0);
 export function buomChinh(t, V, mat, k) {
   const e = DAI + .4, b = muot(2.0, 2.35, t) * (1 - muot(e - .35, e, t)); V.uBayC.value = b;
